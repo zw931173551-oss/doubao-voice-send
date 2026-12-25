@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 230" width="920" height="230" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" role="img" aria-label="使用流程：按一次右 Option 开始说话，说话时文字实时出现，再按一次结束，等文字写完后自动发送">
+  <rect width="920" height="230" rx="16" fill="#f6f8fa"/>
+  <g fill="#fff" stroke="#d0d7de"><rect x="24" y="34" width="194" height="162" rx="12"/><rect x="250" y="34" width="194" height="162" rx="12"/><rect x="476" y="34" width="194" height="162" rx="12"/><rect x="702" y="34" width="194" height="162" rx="12"/></g>
+  <g stroke="#8c959f" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M226 115h14m-5-5 5 5-5 5"/><path d="M452 115h14m-5-5 5 5-5 5"/><path d="M678 115h14m-5-5 5 5-5 5"/></g>
+  <g fill="#eaeef2" stroke="#afb8c1"><rect x="82" y="56" width="78" height="48" rx="9"/><rect x="534" y="56" width="78" height="48" rx="9"/></g>
+  <g fill="#1f2328" font-size="15" font-weight="600" text-anchor="middle"><text x="121" y="86">右 ⌥</text><text x="573" y="86">右 ⌥</text></g>
+  <g fill="#0969da"><rect x="318" y="72" width="6" height="16" rx="3"/><rect x="330" y="62" width="6" height="36" rx="3"/><rect x="342" y="56" width="6" height="48" rx="3"/><rect x="354" y="64" width="6" height="32" rx="3"/><rect x="366" y="72" width="6" height="16" rx="3"/></g>
+  <circle cx="799" cy="80" r="24" fill="#1a7f37"/><path d="M799 92V69m-9 9 9-9 9 9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#1f2328" font-size="17" font-weight="600" text-anchor="middle"><text x="121" y="138">按一次</text><text x="347" y="138">说话</text><text x="573" y="138">再按一次</text><text x="799" y="138">自动发送</text></g>
+  <g fill="#59636e" font-size="13" text-anchor="middle"><text x="121" y="164">豆包开始听</text><text x="347" y="164">文字实时出现</text><text x="573" y="164">等最后几个字写完</text><text x="799" y="164">约 2 秒后发出</text></g>
+</svg>
