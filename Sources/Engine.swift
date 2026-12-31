@@ -46,6 +46,23 @@ final class Watch {
     }
 }
 
+/// 系统里所有的按键监听，后注册的排在前面，先拿到按键。
+func eventTaps() -> [CGEventTapInformation] {
+    var n: UInt32 = 0
+    guard CGGetEventTapList(0, nil, &n) == .success, n > 0 else { return [] }
+    var list = [CGEventTapInformation](repeating: CGEventTapInformation(), count: Int(n))
+    guard CGGetEventTapList(n, &list, &n) == .success else { return [] }
+    return Array(list.prefix(Int(n)))
+}
+/// 豆包有时会重新注册监听，排到我们前面，把右 Option 先收走，我们就再也收不到了。
+func overtaken(_ taps: [CGEventTapInformation], me: pid_t, rival: pid_t) -> Bool {
+    for t in taps where t.enabled && t.tapPoint == .cghidEventTap && t.eventsOfInterest & (1 << CGEventType.flagsChanged.rawValue) != 0 {
+        if t.tappingProcess == me { return false }
+        if t.tappingProcess == rival && t.options == .defaultTap { return true }
+    }
+    return false
+}
+
 /// 核心思路：不要求“第一次按键必须看到什么”。每次按下右 Option 的瞬间只看豆包是否正在录音：
 /// 没在录音 = 这次是开始；正在录音 = 这次是结束，等文字写完就发送。
 final class Engine {
@@ -60,6 +77,7 @@ final class Engine {
     private var press: (at: Double, voice: Voice, clean: Bool)?   // 只在按键线程上使用
     private var tap: CFMachPort?
     private var loop: CFRunLoop?
+    var rival: () -> pid_t? = micPID            // 豆包的进程号
     init(dry: Bool) { self.dry = dry }
 
     // MARK: 按键监听，单独一条线程，不会被其他工作拖慢
@@ -67,6 +85,9 @@ final class Engine {
     func start() -> Bool {
         if running { return true }
         stop()
+        return attach()
+    }
+    private func attach() -> Bool {
         guard AXIsProcessTrusted() else { return false }
         let mask: CGEventMask = (1 << CGEventType.flagsChanged.rawValue) | (1 << CGEventType.keyDown.rawValue)
         guard let port = CGEvent.tapCreate(tap: .cghidEventTap, place: .headInsertEventTap, options: .listenOnly, eventsOfInterest: mask, callback: { _, type, e, ref in
@@ -85,8 +106,16 @@ final class Engine {
         usleep(50_000)
         return running
     }
-    func stop() {
-        cancel("已停止")
+    /// 被豆包排到后面时，重新排到最前。只换监听，不打断正在进行的这一轮。
+    func keepFirst() {
+        guard running, let p = rival(), overtaken(eventTaps(), me: getpid(), rival: p) else { return }
+        // 右 Option 正按着时先不换，免得只收到半次按键。
+        guard !CGEventSource.flagsState(.combinedSessionState).contains(.maskAlternate) else { return }
+        detach()
+        Log.write(attach() ? "豆包排到了前面，已重新排到最前" : "重新排到最前失败，稍后再试")
+    }
+    func stop() { cancel("已停止"); detach() }
+    private func detach() {
         if let p = tap { CGEvent.tapEnable(tap: p, enable: false); CFMachPortInvalidate(p) }
         if let l = loop { CFRunLoopStop(l) }
         tap = nil; loop = nil

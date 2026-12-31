@@ -39,6 +39,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         else if !AXIsProcessTrusted() {
             if !asked { asked = true; _ = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary) }
         } else if !engine.running { Log.write(engine.start() ? "按键监听已启动" : "按键监听启动失败") }
+        else { engine.keepFirst() }
         draw()
     }
     func draw() {
